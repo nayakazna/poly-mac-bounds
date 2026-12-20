@@ -1,0 +1,7 @@
+\begin{abstract}
+MAC polinomial seperti GHASH pada AES-GCM dan Poly1305 menjamin peluang pemalsuan paling besar $\ell/|F|$ untuk pesan $\ell$ blok. Jaminan ini hanya berlaku apabila \emph{nonce} tidak pernah dipakai ulang dan \emph{tag} tidak dipotong. Makalah ini membuktikan tiga batas yang terkait dengan kondisi tersebut memakai aljabar abstrak dasar, yaitu teorema jumlah akar, algoritma Euclid pada $F[X]$, dan teorema \emph{rank--nullity}. Batas-batas itu kemudian diuji lewat simulasi pada medan kecil supaya peluangnya bisa dihitung dengan tepat. Hasilnya, batas $\ell/|F|$ dapat dicapai tepat oleh penyerang yang memilih selisih pesan dengan $\ell$ akar. Dengan tiga pesan ber-\emph{nonce} sama, kunci hash berhasil dipulihkan pada 99{,}5\% percobaan di $\GF(2^8)$ dan 100\% di $\GF(2^{128})$. Pada $\GF(2^n)$, pemotongan \emph{tag} membuat peluang pemalsuan naik menjadi tepat $\ell\cdot 2^{-t}$, sedangkan di $\GF(65521)$ kenaikan seperti itu tidak terlihat.
+\end{abstract}
+
+\begin{IEEEkeywords}
+MAC polinomial, medan hingga, Carter--Wegman, AES-GCM, \emph{nonce reuse}, \emph{tag truncation}
+\end{IEEEkeywords}

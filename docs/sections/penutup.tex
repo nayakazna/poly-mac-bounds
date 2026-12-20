@@ -1,0 +1,19 @@
+\section{Kesimpulan}
+Makalah ini membuktikan tiga batas keamanan MAC polinomial dengan aljabar dasar lalu mengujinya lewat simulasi. Batas $\ell/|F|$ ternyata bisa dicapai tepat oleh penyerang yang memilih selisih pesan dengan $\ell$ akar, sedangkan selisih acak hanya memberi sekitar $1/|F|$. Pemakaian ulang \emph{nonce} membuat kunci hash bisa dipulihkan dengan GCD dari tiga pesan, dengan kompleksitas waktu yang naik kuadrat terhadap panjang pesan. Untuk \emph{tag} terpotong di $\GF(2^n)$, sifat $(a+b)^2=a^2+b^2$ dan \emph{rank--nullity} memberi serangan yang peluangnya tepat $\ell\cdot2^{-t}$, sama dengan batas atas umumnya. Di $\GF(65521)$ dengan pemotongan bit, kenaikan seperti itu tidak terlihat.
+
+\section{Lampiran}
+Repositori GitHub yang memuat kode sumber skrip Python yang digunakan dalam makalah ini beserta keluaran eksperimennya dapat diakses \href{https://github.com/nayakazna/poly-mac-bounds}{\color{blue} di sini}. Repositori tersebut juga mencakup panduan lengkap mengenai cara menjalankan kode.
+
+\section{Ucapan Terima Kasih}
+Saya mengucapkan terima kasih yang sebesar-besarnya kepada Prof.~Dr.~Ir.~Rinaldi Munir, M.T., selaku dosen pengampu mata kuliah IF4020 Kriptografi, atas materi dan perkuliahan yang diberikan selama semester ini. Ucapan terima kasih juga saya sampaikan kepada Prof.~Dr.~Muchtadi Intan Detiena, S.Si., M.Si., selaku dosen pengampu mata kuliah Struktur Aljabar di FMIPA ITB, yang materinya telah menumbuhkan ketertarikan saya untuk mengkaji dan menulis makalah ini.
+
+\input{sections/biblio}
+
+\section*{Pernyataan}
+Dengan ini saya menyatakan bahwa makalah yang saya tulis ini adalah tulisan saya sendiri, bukan saduran, atau terjemahan dari makalah orang lain, dan bukan plagiasi.
+
+\begin{flushright}
+    Bandung, 20 Desember 2026 \\
+    \includegraphics[width=0.35\linewidth]{figures/ttd.png}\\
+    Z. Nayaka Athadiansyah -- 13523094
+\end{flushright}

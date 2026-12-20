@@ -1,0 +1,70 @@
+\section{Hasil dan Pembahasan}
+\label{sec:hasil}
+
+\subsection{Eksperimen 1: Batas Standar}
+Pada seluruh 24 kombinasi uji (4 medan $\times$ 6 nilai $\ell$), perhitungan eksak menunjukkan bahwa penyerang adversarial selalu memperoleh tepat $\ell$ akar sehingga peluang keberhasilannya tepat $\ell/|F|$, sesuai dengan Teorema~\ref{thm:std} dan Proposisi~\ref{prop:tight}. Hasil simulasi Monte Carlo dengan konstruksi MAC penuh mengonfirmasi temuan tersebut: pada Tabel~\ref{tab:e1}, rasio laju pemalsuan empiris terhadap batas teoretis berada pada rentang 0{,}97--1{,}13. Deviasi terbesar (13\%) terjadi pada $\GF(2^{12})$ dengan $\ell=2$, yang wajar karena peluangnya hanya sekitar $5\times10^{-4}$ ($\approx 200$ kejadian sukses dari $4\times10^5$ percobaan, dengan simpangan baku relatif $\approx 7\%$). Pada Gambar~\ref{fig:e1}, setelah dinormalisasi dengan $|F|$, kurva keempat medan berimpit di garis $y=\ell$, menandakan batas ini tidak bergantung pada jenis medan.
+
+\begin{table}[t]
+\centering
+\caption{Peluang pemalsuan adversarial hasil Monte Carlo dibagi batas $\ell/|F|$. $^\dagger$Rata-rata jumlah akar polinomial selisih acak.}
+\label{tab:e1}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\input{tables/tab1}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/exp1.pdf}
+\caption{Laju pemalsuan dikali $|F|$ terhadap $\ell$. Penyerang adversarial menempel pada garis batas $\ell$, sedangkan selisih acak tetap di sekitar 1.}
+\label{fig:e1}
+\end{figure}
+
+Sebaliknya, penyerang acak rata-rata hanya menghasilkan 0{,}97--1{,}01 akar (baris $^\dagger$), sehingga peluang suksesnya tetap di kisaran $1/|F|$ terlepas dari nilai $\ell$. Pada $\ell=32$, selsih antara kedua penyerang mencapai 32 kali lipat. Hasil ini menegaskan bahwa batas $\ell/|F|$ bersifat ketat pada kasus terburuk, namun panjang pesan hampir tidak memberi keuntungan bagi penyerang yang memilih selisih pesan secara acak.
+
+\subsection{Eksperimen 2: \emph{Nonce Reuse}}
+Algoritma~\ref{alg:recover} berhasil memulihkan kunci dan memalsukan pesan baru di semua percobaan pada keenam medan (Tabel~\ref{tab:e2}). Tiga pesan cukup pada 99{,}5\% percobaan di $\GF(2^8)$ dan 99{,}7\% di $\GF(251)$, sedangkan di medan yang lebih besar tiga pesan selalu cukup dalam sampel kami. Prediksi Proposisi~\ref{prop:gcd} adalah $1-1/256\approx99{,}6\%$ dan $1-1/251\approx99{,}6\%$. Selisihnya tidak sampai 0{,}1 poin persentase, dan itu masih sesuai dengan galat sampling untuk 3000 percobaan.
+
+\begin{table}[t]
+\centering
+\caption{Pemulihan kunci dari \emph{nonce} berulang ($\ell=8$). $q$ adalah banyak pesan yang dibutuhkan.}
+\label{tab:e2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/tab2}
+\end{table}
+
+Satu pasang pesan belum cukup. Untuk $\ell=8$, jumlah kandidat kunci rata-rata 1{,}98 di $\GF(2^8)$ dan 2{,}00 di $\GF(251)$, dengan maksimum 6 dan 7 yang tidak pernah melewati $\ell$ (sesuai Teorema~\ref{thm:nonce}(a)). Nilai rata-rata 2 masuk akal karena $P_2=(X-h)R$ dengan $R$ acak. $R$ diharapkan punya sekitar satu akar tambahan, yaitu $(|F|-1)/|F|$, selain $h$ sendiri. Jadi dua pesan menyisakan sekitar dua kandidat, dan tiga pesan menyisakan satu.
+
+Waktu pemulihan (Gambar~\ref{fig:e2}) naik kira-kira kuadrat terhadap $\ell$, sesuai kompleksitas waktu $O(\ell^2)$ algoritma Euclid. Dari $\ell=64$ ke $128$ waktunya naik 3{,}8 kali di $\GF(2^{128})$, 3{,}9 kali di $\GF(2^{16})$, dan 3{,}7 kali di $\GF(65521)$. Pada $\ell=128$ blok (pesan 2 KiB di GCM), pemulihan butuh 277~ms di $\GF(2^{128})$ dan 5{,}9~ms di $\GF(2^{130}-5)$. Selisih 47 kali antara keduanya sebagian besar karena perkalian \emph{carry-less} saya tulis bit demi bit di Python. Dengan instruksi \texttt{PCLMULQDQ} waktu eksekusinya pasti jauh lebih kecil. Untuk pesan seukuran satu paket TLS, kunci hash sudah bisa didapat dalam hitungan milidetik sampai sepersekian detik.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/exp2.pdf}
+\caption{Waktu pemulihan kunci (tiga pesan, GCD) terhadap $\ell$. Garis putus-putus menunjukkan kemiringan kuadrat.}
+\label{fig:e2}
+\end{figure}
+
+\subsection{Eksperimen 3: \emph{Tag} Terpotong}
+\begin{table}[t]
+\centering
+\caption{Peluang pemalsuan ($\times10^{-3}$) untuk $t=8$ ($2^{-t}=3{,}91$). ``Batas'' adalah $\ell\cdot2^{-t}$ (Lema~\ref{lem:trunc}). ``Frob.'' adalah serangan Teorema~\ref{thm:frob} (eksak dan Monte Carlo).}
+\label{tab:e3}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\input{tables/tab3}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/exp3.pdf}
+\caption{$\log_2$ peluang pemalsuan terhadap $k$. (a)~Serangan Frobenius di $\GF(2^{16})$ (garis penuh, berimpit dengan batas $\ell2^{-t}$ yang bertitik) dan $\Delta$ acak (putus-putus). (b)~Pencarian terbaik dari 500 kandidat di $\GF(65521)$, dengan garis putus-putus di $2^{-t}$.}
+\label{fig:e3}
+\end{figure}
+
+Tabel~\ref{tab:e3} dan Gambar~\ref{fig:e3} merangkum hasil untuk $t=8$ di $\GF(2^{16})$ dan $\GF(65521)$. Di $\GF(2^{16})$, peluang eksak serangan Frobenius sama dengan $\ell\cdot2^{-t}$ di seluruh 30 kombinasi $(t,k)$. Apabila batas tersebut melebihi 1, peluangnya mencapai nilai maksimum 1. Hal ini tepat sesuai dengan Teorema~\ref{thm:frob}. Dimensi ruang solusi selalu tepat $n=16$ dan $\Delta_{k-1}\ne0$. Hasil Monte Carlo cocok dengan nilai eksak dalam 5{,}6\%, yang wajar untuk peluang di bawah $10^{-2}$. Pada $t=8$ dan $k=6$ ($\ell=32$ blok), peluang pemalsuan naik dari $3{,}91\times10^{-3}$ menjadi $0{,}125$, yaitu 32 kali lipat atau hilangnya 5 bit keamanan. $\Delta$ acak di posisi yang sama tetap di $2^{-t}$. Di $\GF(2^{32})$ seluruh 18 kombinasi juga tepat sama dengan batas (dari rank eksak), dan Monte Carlo mengikuti dalam 4{,}2\%. Jadi hilangnya $k-1$ bit hanya ditentukan oleh $t$ dan $k$, dan ukuran medan $n$ tidak berpengaruh.
+
+Di $\GF(65521)$ tidak ada kenaikan yang sistematis. Peluang $\Delta$ acak ada di 0{,}99 sampai 1{,}10 kali $2^{-t}$. $\Delta$ Frobenius yang dipindahkan dari $\GF(2^{16})$ ada di 0{,}75 sampai 1{,}59 kali, dan yang terbaik dari 500 kandidat ada di 1{,}00 sampai 1{,}91 kali dengan rata-rata 1{,}24. Untuk $t=8$, kandidat terbaik hanya sekitar $1{,}15$ kali dari $k=3$ sampai $k=6$, sementara serangan Frobenius di $\GF(2^{16})$ naik $2^{k-1}$ kali. Menurut saya keunggulan kecil ini muncul karena kami mengambil nilai maksimum dari 500 sampel yang memang bervariasi secara alami, jadi tidak ikut naik ketika $k$ bertambah. Hasil ini sejalan dengan Proposisi~\ref{prop:gfp}. Peluang rata-rata di $\GF(p)$ ditentukan oleh sebaran residu $D(h)$ modulo $2^t$, dan tanpa linearitas Frobenius tidak ada bit yang bisa dipaksa nol untuk seluruh $h$.
+
+\subsection{Pembahasan}
+Teorema~\ref{thm:frob} memberi rumus yang mudah dipakai. Dengan \emph{tag} $t$ bit dan pesan $\ell=2^{k-1}$ blok, keamanan efektifnya $t-\log_2\ell$ bit. Jika rumus ini diterapkan untuk $n=128$, yang tidak saya simulasikan tetapi argumennya tidak bergantung pada $n$, \emph{tag} 32 bit dengan pesan $2^{16}$ blok (1 MiB) turun menjadi sekitar 16 bit. Ini sejalan dengan anjuran NIST SP 800-38D untuk memakai \emph{tag} panjang, dan \emph{tag} pendek hanya boleh dengan batas panjang pesan dan jumlah verifikasi gagal~\cite{nist80038d}. Untuk \emph{nonce}, Eksperimen~2 menunjukkan bahwa satu kali pemakaian ulang sudah cukup untuk kehilangan seluruh jaminan keamanan, jadi keunikan \emph{nonce} harus dipastikan oleh cara pembangkitannya, misalnya dengan penghitung.
