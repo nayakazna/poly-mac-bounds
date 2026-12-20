@@ -1,0 +1,91 @@
+\section{Landasan Teori}
+\label{sec:teori}
+
+\subsection{Medan Hingga, Karakteristik, dan Homomorfisma}
+Secara aljabar, sebuah \emph{gelanggang} (\emph{ring}) adalah himpunan $R$ yang dilengkapi dua operasi---penjumlahan ($+$) dan perkalian ($\cdot$)---yang tertutup pada $R$ serta memenuhi sifat asosiatif, yaitu $(a+b)+c=a+(b+c)$ dan $(ab)c=a(bc)$, sifat distributif $a(b+c)=ab+ac$ dan $(a+b)c=ac+bc$, serta memiliki elemen identitas aditif $0$ ($a+0=a$) dan invers aditif $-a$ ($a+(-a)=0$). Barangkali contoh yang paling dikenal adalah himpunan bilangan bulat $\mathbb{Z}$. Jika perkaliannya juga komutatif ($ab=ba$), memiliki elemen identitas perkalian $1\ne 0$ ($a\cdot 1=a$), dan setiap elemen tak-nol $a\in R\setminus\{0\}$ punya invers perkalian $a^{-1}$ yang memenuhi $a\cdot a^{-1}=1$, maka struktur tersebut disebut \emph{medan} (\emph{field}).
+
+Untuk membandingkan dua struktur aljabar $A$ dan $B$, suatu pemetaan $\phi: A\to B$ disebut \emph{homomorfisma} bila ia mempertahankan operasi, misalnya $\phi(a+b)=\phi(a)+\phi(b)$ untuk homomorfisma aditif. Jika $\phi$ juga bijektif (satu-ke-satu dan pada), maka $\phi$ disebut \emph{isomorfisma} dan ditulis $A\cong B$, yang berarti $A$ dan $B$ memiliki struktur aljabar yang identik meski cara penulisan elemennya berbeda. Selain itu, dari sebuah gelanggang $R$ dan suatu pembagi $I$ kita dapat membentuk \emph{gelanggang kuosien} $R/I$, yakni himpunan kelas sisa pembagian modulo $I$. Contoh dasarnya adalah $\mathbb{Z}/p\mathbb{Z}=\mathbb{Z}_p$ yang elemennya adalah sisa pembagian bilangan bulat oleh $p$, yaitu $\{0,1,\dots,p-1\}$.
+
+Medan dengan banyak elemen berhingga disebut \emph{medan hingga} atau \emph{Galois field}, ditulis $\GF(q)$ untuk medan berukuran $q$. Dalam kriptografi ada dua jenis utama. Pertama, medan prima $\GF(p)=\mathbb{Z}_p$ untuk bilangan prima $p$, dimana penjumlahan dan perkalian dilakukan modulo $p$. Kedua, medan ekstensi biner $\GF(2^n)\cong\F_2[x]/(f(x))$ dengan $\F_2=\{0,1\}$ dan $f(x)$ polinomial tak-tereduksi berderajat $n$. Notasi kuosien $/(f(x))$ di sini berarti setiap elemen $\GF(2^n)$ adalah polinomial sisa pembagian oleh $f(x)$---berderajat kurang dari $n$ berkoefisien bit $0$ atau $1$---dan hasil perkalian dua elemen selalu direduksi modulo $f(x)$. Di makalah ini elemen $\GF(2^n)$ direpresentasikan sebagai bilangan bulat $n$ bit, dengan $f$ diambil dari polinomial tak-tereduksi standar (termasuk $x^{128}+x^7+x^2+x+1$ pada GCM).
+
+\emph{Karakteristik} suatu medan $F$, ditulis $\operatorname{char}F$, adalah bilangan bulat positif terkecil $c$ sehingga penjumlahan elemen satuan $1$ sebanyak $c$ kali menghasilkan $0$ ($1+1+\dots+1=0$), atau secara teknis merupakan orde aditif dari elemen identitas $1$. Untuk $\GF(p)$ karakteristiknya adalah $p$, sedangkan untuk $\GF(2^n)$ karakteristiknya adalah $2$. Akibat langsung dari $\operatorname{char}\GF(2^n)=2$ adalah $a+a=0$ (sehingga $-a=a$) dan operasi penjumlahan tepat sama dengan operasi bit XOR. Pada ruang vektor atas $\F_2$, homomorfisma aditif yang sekaligus menjaga perkalian skalar $c\in\F_2$ tidak lain adalah pemetaan linear atas $\F_2$.
+
+\begin{lemma}[\emph{Freshman's dream}]
+\label{lem:frob}
+Di $\GF(2^n)$, pemetaan $\Phi(x)=x^2$ adalah homomorfisma aditif, yaitu $\Phi(a+b)=\Phi(a)+\Phi(b)$. Akibatnya $\Phi^j(x)=x^{2^j}$ adalah homomorfisma (pemetaan linear) atas $\F_2$ untuk setiap $j\ge 0$. Di $\GF(p)$ dengan $p>2$ sifat ini tidak berlaku.
+\end{lemma}
+\begin{proof}
+$(a+b)^2=a^2+2ab+b^2=a^2+b^2$ karena $2=0$. Untuk $c\in\F_2=\{0,1\}$ jelas $\Phi(cx)=c\,\Phi(x)$, jadi $\Phi$ adalah pemetaan linear atas $\F_2$, dan komposisinya $\Phi^j$ mewarisi sifat yang sama. Di $\GF(p)$ dengan $p>2$, ambil $a=b=1$. Maka $(1+1)^2=4\neq 2=1^2+1^2$.
+\end{proof}
+
+\subsection{Ring Polinomial dan GCD}
+Untuk medan $F$, gelanggang polinomial $F[X]$ punya algoritma pembagian. Untuk $A,B\in F[X]$ dengan $B\ne 0$ ada tepat satu pasangan $(Q,R)$ dengan $A=QB+R$ dan $\deg R<\deg B$. Algoritma Euclid memakai pembagian ini berulang kali untuk mendapatkan $\gcdp(A,B)$ yang monik\footnote{Polinomial \emph{monik} adalah polinomial tak-nol yang koefisien suku berderajat tertingginya bernilai $1$.}, dengan kompleksitas waktu $O(\deg A\cdot\deg B)$ operasi medan.
+
+\begin{lemma}[Jumlah akar]
+\label{lem:roots}
+Polinomial tak-nol $P\in F[X]$ berderajat $d$ punya paling banyak $d$ akar di $F$.
+\end{lemma}
+\begin{proof}
+Induksi pada $d$. Untuk $d=0$ tidak ada akar. Jika $P(a)=0$, bagi $P$ dengan $X-a$ untuk mendapat $P=(X-a)Q+r$ dengan $r$ konstan. Karena $r=P(a)=0$, maka $P=(X-a)Q$ dengan $\deg Q=d-1$. Jika $b\ne a$ juga akar, maka $(b-a)Q(b)=0$. Medan tidak punya pembagi nol, jadi $Q(b)=0$. Menurut hipotesis induksi $Q$ punya paling banyak $d-1$ akar, sehingga $P$ punya paling banyak $d$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:gcd}
+Jika $P_1,P_2\in F[X]$ sama-sama punya akar $h\in F$, maka $(X-h)$ membagi $\gcdp(P_1,P_2)$.
+\end{lemma}
+\begin{proof}
+Seperti di Lema~\ref{lem:roots}, $(X-h)$ membagi $P_1$ dan $P_2$. Maka ia juga membagi setiap kombinasi linear keduanya di $F[X]$, termasuk $\gcdp(P_1,P_2)$ yang bisa ditulis sebagai kombinasi seperti itu (identitas B\'ezout).
+\end{proof}
+
+\subsection{MAC Polinomial Carter--Wegman}
+Ketika pengirim dan penerima bertukar pesan lewat saluran yang tidak aman, mereka membutuhkan \emph{Message Authentication Code} (MAC) untuk memastikan bahwa pesan tidak diubah atau dipalsukan oleh pihak ketiga. Pada MAC polinomial bergaya Carter--Wegman~\cite{carter1979,wegman1981}, pesan $M$ terlebih dahulu dipecah menjadi $\ell$ blok berukuran tetap (misalnya blok $n$ bit pada $\GF(2^n)$) dan dikodekan sebagai vektor elemen medan $M=(m_1,\dots,m_\ell)\in F^\ell$. Dengan menggunakan sebuah kunci hash rahasia $h\in F$, seluruh blok pesan tersebut diringkas menjadi satu elemen medan dengan mengevaluasinya sebagai koefisien polinomial di titik $h$:
+\begin{equation}
+H_h(M)=\sum_{i=1}^{\ell} m_i h^i.
+\label{eq:hash}
+\end{equation}
+
+Nilai $H_h(M)$ sendiri belum cukup aman jika langsung dikirim karena informasi tentang $h$ dapat bocor dari pesan yang diketahui penyerang. Oleh karena itu, setiap pengiriman disertai sebuah \emph{nonce} $N$ (\emph{number used once}), yaitu nilai unik yang tidak boleh dipakai ulang untuk dua pesan berbeda pada kunci yang sama. Sebuah fungsi sandi blok $E_K$ dengan kunci rahasia $K$ mengenkripsi $N$ untuk menghasilkan \emph{mask} sekali pakai $s=E_K(N)\in F$. \emph{Mask} ini lalu ditambahkan ke hasil hash untuk membentuk \emph{tag} autentikasi
+\[
+T = H_h(M) + s.
+\]
+Pengirim mengirimkan $(N, M, T)$ ke penerima, lalu penerima menghitung ulang $H_h(M)+E_K(N)$ memakai kunci $(K,h)$ yang sama dan hanya menerima pesan apabila hasilnya tepat sama dengan $T$. Dalam analisis teoretis, $E_K$ dimodelkan sebagai fungsi acak sehingga $s$ terdistribusi seragam dan saling bebas untuk setiap $N$ yang berbeda. GHASH pada AES-GCM menerapkan~\eqref{eq:hash} di $\GF(2^{128})$ dengan urutan blok dibalik, sedangkan Poly1305 menerapkannya di $\GF(2^{130}-5)$ dengan pembatasan pola bit pada kunci~\cite{mcgrew2004,bernstein2005}. Detail implementasi tersebut tidak mengubah argumen aljabar yang dibahas.
+
+Untuk menghemat lebar pita, sebagian protokol memotong \emph{tag} $T$ menjadi hanya $t$ bit, ditulis $\tau=\pi_t(T)$. Di $\GF(2^n)$, $\pi_t$ mengambil $t$ koefisien terendah ($x^0,\dots,x^{t-1}$) sehingga merupakan proyeksi linear $\GF(2^n)\to\F_2^t$. Di $\GF(p)$, $\pi_t(T)=T\bmod 2^t$ untuk wakil bilangan bulat $T\in\{0,\dots,p-1\}$, yang tidak mempertahankan penjumlahan di $\mathbb{Z}_p$ karena adanya \emph{carry} dan reduksi modulo $p$. Alur lengkap konstruksi MAC polinomial beserta dua titik kerentanan yang dianalisis ditunjukkan pada Gambar~\ref{fig:cw-mac}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, minimum height=20pt, fill=blue!5},
+  warn/.style={draw=red!70!black, dashed, rounded corners=2pt, align=center, inner sep=3pt, fill=red!5, font=\tiny, text=red!70!black},
+  arr/.style={-{Stealth[length=4pt]}, semithick}
+]
+  \node[align=center] (msg) {$M=(m_1,\dots,m_\ell)$};
+  \node[box, right=14pt of msg] (poly) {Evaluasi Polinomial\\$H_h(M)=\sum_{i=1}^\ell m_i h^i$};
+  \node[above=10pt of poly] (keyh) {Kunci hash $h\in F$};
+  \node[draw, circle, inner sep=1.4pt, right=14pt of poly, font=\small] (add) {$+$};
+  \node[box, below=14pt of poly, fill=teal!6] (enc) {$E_K(N)$};
+  \node[left=14pt of enc, align=center] (nonce) {\emph{Nonce} $N$\\(kunci $K$)};
+  \node[box, right=14pt of add, fill=orange!8] (trunc) {$\pi_t(\cdot)$\\($t$ bit)};
+
+  \draw[arr] (msg) -- (poly);
+  \draw[arr] (keyh) -- (poly);
+  \draw[arr] (poly) -- (add);
+  \draw[arr] (nonce) -- (enc);
+  \draw[arr] (enc) -| node[pos=0.25, below, font=\tiny] {\emph{mask} $s$} (add);
+  \draw[arr] (add) -- node[above, font=\tiny] {$T$} (trunc);
+
+  \node[below=10pt of trunc, font=\scriptsize] (tau) {$\tau=\pi_t(T)$};
+  \draw[arr] (trunc) -- (tau);
+
+  \node[warn, below=8pt of nonce] (w1) {\emph{Nonce reuse}:\\$s$ saling hapus\\$\Rightarrow$ pulihkan $h$};
+  \draw[-{Stealth[length=3.5pt]}, red!70!black, densely dashed] (w1.north) -- (nonce.south);
+
+  \node[warn, above=9pt of trunc] (w2) {\emph{Tag} terpotong:\\subruang linear\\di $\GF(2^n)$};
+  \draw[-{Stealth[length=3.5pt]}, red!70!black, densely dashed] (w2.south) -- (trunc.north);
+\end{tikzpicture}%
+}
+\caption{Skema konseptual MAC polinomial Carter--Wegman beserta dua titik kerentanan utama: pemakaian ulang \emph{nonce} yang menghilangkan \emph{mask} $s$, dan pemotongan \emph{tag} $\pi_t$ ke $t$ bit.}
+\label{fig:cw-mac}
+\end{figure}
