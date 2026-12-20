@@ -1,0 +1,147 @@
+\section{Analisis Teoretis}
+\label{sec:analisis}
+
+Penyerang $\mathcal{A}$ mendapat pasangan (pesan, \emph{tag}) yang sah, lalu harus mengeluarkan pesan baru $M'\ne M$ beserta \emph{tag}-nya. Kunci $h\in F$ dan \emph{mask} $s\in F$ diambil seragam dan saling bebas. Peluang dihitung atas $h$, $s$, dan bilangan acak yang dipakai $\mathcal{A}$. Pesan yang lebih pendek ditambah blok nol sampai panjangnya $\ell$, jadi $M\ne M'$ berarti kedua vektornya di $F^\ell$ berbeda.
+
+\subsection{Batas Pemalsuan Satu Kueri}
+
+\begin{theorem}[Batas standar]
+\label{thm:std}
+Jika $\mathcal{A}$ hanya melihat satu pasangan $(M,T)$ dengan $T=H_h(M)+s$, maka untuk sembarang $(M',T')$ dengan $M'\ne M$,
+\[
+\Pr\big[T'=H_h(M')+s\big]\;\le\;\frac{\ell}{|F|}.
+\]
+Batas ini sama untuk $F=\GF(2^n)$ dan $F=\GF(p)$.
+\end{theorem}
+\begin{proof}
+Karena $s$ seragam, $T$ juga seragam dan tidak bergantung pada $h$. Jadi pasangan yang diamati dan bilangan acak $\mathcal{A}$ tidak memberi informasi apa pun tentang $h$, dan $h$ tetap seragam. Dari pasangan sah $(M,T)$ diperoleh $s=T-H_h(M)$. Menyubstitusikan $s$ tersebut ke syarat keberhasilan pemalsuan $T'=H_h(M')+s$ menghasilkan $T'=H_h(M')+T-H_h(M)$, yang ekuivalen dengan $H_h(M')-H_h(M)-(T'-T)=0$, yaitu $P(h)=0$ dengan
+\begin{equation}
+P(X)=\sum_{i=1}^{\ell}(m'_i-m_i)X^i-(T'-T).
+\label{eq:P}
+\end{equation}
+Karena $M'\ne M$, ada $i\ge 1$ dengan koefisien $X^i$ tak-nol, jadi $P\ne 0$ dan $\deg P\le\ell$. Menurut Lema~\ref{lem:roots}, $P$ punya paling banyak $\ell$ akar. Karena $h$ seragam, peluang berhasilnya paling besar $\ell/|F|$.
+\end{proof}
+
+\begin{proposition}[Batas ini bisa dicapai]
+\label{prop:tight}
+Untuk $1\le\ell\le|F|$ ada penyerang dengan peluang berhasil tepat $\ell/|F|$.
+\end{proposition}
+\begin{proof}
+Pilih $\ell$ elemen berbeda $r_1,\dots,r_\ell\in F$ dan ambil $P(X)=\prod_{j}(X-r_j)=\sum_{i=0}^{\ell}c_iX^i$. Polinomial ini monik sehingga koefisien di derajat $\ge 1$ tidak semuanya nol. Penyerang memilih $m'_i-m_i=c_i$ untuk $i\ge1$ dan $T'-T=-c_0$, sehingga hasilnya tepat sama dengan~\eqref{eq:P}. Banyak akarnya $\ell$, jadi peluangnya $\ell/|F|$.
+\end{proof}
+
+Penyerang yang memilih selisih secara acak rata-rata hanya mendapat sekitar satu akar, sehingga peluangnya sekitar $1/|F|$. Jarak antara kasus rata-rata dan kasus terburuk sebesar $\ell$ kali inilah yang diukur di Eksperimen~1.
+
+\subsection{\emph{Nonce} Dipakai Ulang}
+
+Misalkan $M_1,\dots,M_q$ dikirim dengan \emph{nonce} yang sama. Maka $s$ sama dan $T_i=H_h(M_i)+s$. Definisikan
+\begin{equation}
+P_i(X)=H_X(M_i)-H_X(M_1)-(T_i-T_1),\quad i=2,\dots,q.
+\label{eq:Pi}
+\end{equation}
+Suku $s$ saling menghilangkan, sehingga $P_i(h)=0$ untuk semua $i$.
+
+\begin{theorem}[Akibat \emph{nonce} berulang]
+\label{thm:nonce}
+(a)~Dengan $q=2$, kandidat kunci adalah akar-akar $P_2$, jumlahnya paling banyak $\ell$. (b)~Dengan $q\ge3$, $(X-h)$ membagi $g=\gcdp(P_2,\dots,P_q)$. Jika $\deg g=1$, maka $h=-g_0/g_1$ langsung diketahui. (c)~Setelah $h$ diketahui, $s=T_1-H_h(M_1)$ juga diketahui, dan untuk setiap pasangan sah $(M,T)$ penyerang bisa memalsukan $(M',\,T+H_h(M')-H_h(M))$ dengan peluang 1.
+\end{theorem}
+\begin{proof}
+Bagian (a) dan sebagian (b) langsung dari Lema~\ref{lem:roots} dan Lema~\ref{lem:gcd}. Rumus $h=-g_0/g_1$ adalah akar dari $g_1X+g_0$. Untuk (c), $T+H_h(M')-H_h(M)=H_h(M')+s$ untuk $s$ apa pun yang dipakai pada $T$, jadi \emph{tag} itu valid tanpa perlu mengetahui $s$.
+\end{proof}
+
+\begin{proposition}[Peluang $\deg g=1$]
+\label{prop:gcd}
+Misalkan pesan $M_i$ diambil seragam dan $h$ dianggap tetap. Maka $P_2$ dan $P_3$ saling bebas dan masing-masing seragam di antara polinomial berderajat paling tinggi $\ell$ yang bernilai nol di $h$. Jadi $g=(X-h)\gcdp(R_2,R_3)$ dengan $R_2,R_3$ polinomial acak berderajat kurang dari $\ell$, dan $\deg g=1$ tepat ketika $R_2$ dan $R_3$ saling prima.
+\end{proposition}
+\begin{proof}
+Untuk $h$ tetap, pemetaan $(m_{i,k}-m_{1,k})_{k=1}^{\ell}\mapsto P_i$ adalah korespondensi satu-satu antara $F^\ell$ dan polinomial berderajat paling tinggi $\ell$ yang bernilai nol di $h$, sebab suku konstan $-(T_i-T_1)=-\sum_k(m_{i,k}-m_{1,k})h^k$ sudah ditentukan koefisien lainnya. Polinomial seperti itu berbentuk $(X-h)R$ dengan $\deg R<\ell$, dan $\gcdp((X-h)R_2,(X-h)R_3)=(X-h)\gcdp(R_2,R_3)$.
+\end{proof}
+
+Dua polinomial acak di $F[X]$ yang derajatnya cukup besar saling prima dengan peluang sekitar $1-1/|F|$. Ini hasil standar tentang polinomial atas medan hingga, dan angka itu cocok dengan simulasi di bawah. Jadi tiga pesan hampir selalu cukup untuk mendapat $h$, dan pesan keempat membuat peluang gagalnya turun menjadi sekitar $|F|^{-2}$. Kompleksitas waktu GCD adalah $O(\ell^2)$ operasi medan, dan Teorema~\ref{thm:nonce} berlaku sama untuk $\GF(2^n)$ maupun $\GF(p)$.
+
+\begin{algorithm}[H]
+\caption{Pemulihan kunci dan \emph{mask} dari \emph{nonce} berulang}
+\label{alg:recover}
+\begin{algorithmic}[1]
+\Require $(M_i,T_i)_{i=1}^{q}$ dengan \emph{nonce} sama
+\Ensure kunci hash $h$ dan \emph{mask} $s$
+\State $g\gets 0$
+\For{$i=2$ \textbf{to} $q$}
+  \State $P_i\gets$ polinomial~\eqref{eq:Pi}
+  \State $g\gets\gcdp(g,P_i)$ \Comment{algoritma Euclid di $F[X]$}
+  \If{$i\ge3$ \textbf{and} $\deg g=1$} \textbf{break}
+  \EndIf
+\EndFor
+\State $h\gets -g_0/g_1$
+\State $s\gets T_1-H_h(M_1)$
+\State \Return $(h,s)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{\emph{Tag} Terpotong di $\GF(2^n)$}
+
+Verifikator sekarang hanya membandingkan $t$ bit, yaitu $\tau=\pi_t(T)$.
+
+\begin{lemma}[Batas \emph{tag} terpotong]
+\label{lem:trunc}
+Di $\GF(2^n)$, peluang pemalsuan satu kueri terhadap \emph{tag} $t$ bit untuk pesan $\ell$ blok paling besar $\ell\cdot2^{-t}$.
+\end{lemma}
+\begin{proof}
+Karena $\pi_t$ linear, $\pi_t(H_h(M')+s)=\pi_t(H_h(M')-H_h(M))+\tau$, dan $\tau$ diketahui $\mathcal{A}$. Jadi serangan berhasil apabila $\pi_t(D(h))=\tau'-\tau$ dengan $D(h)=H_h(M')-H_h(M)$. Himpunan $\{x:\pi_t(x)=v\}$ punya $2^{n-t}$ elemen. Untuk tiap $x_0$ di dalamnya, $D(X)-x_0$ tak-nol dan berderajat paling tinggi $\ell$ (karena $M'\ne M$), jadi punya paling banyak $\ell$ akar. Total ada paling banyak $\ell\,2^{n-t}$ nilai $h$ yang berhasil, atau peluang $\le\ell\,2^{-t}$.
+\end{proof}
+
+Sekarang penyerang mengubah blok berindeks pangkat dua, $m'_{2^j}=m_{2^j}+\Delta_j$ untuk $j=0,\dots,k-1$, dan membiarkan \emph{tag} tetap ($T'=T$). Panjang pesannya $\ell=2^{k-1}$, dan perubahan hash-nya adalah
+\begin{equation}
+\Delta T(h)=\sum_{j=0}^{k-1}\Delta_j\,h^{2^j}=:L_\Delta(h).
+\label{eq:LD}
+\end{equation}
+Serangan berhasil tepat ketika $\pi_t(L_\Delta(h))=0$.
+
+\begin{theorem}[Serangan subruang Frobenius]
+\label{thm:frob}
+Di $\GF(2^n)$, untuk $k\le t+1$ dan $2^{k-1}<2^n$ ada $\Delta\in F^k\setminus\{0\}$ sehingga $k-1$ bit pertama $\pi_t(L_\Delta(h))$ bernilai $0$ untuk \emph{setiap} $h$. Peluang pemalsuannya tepat
+\[
+\Pr[\text{berhasil}]=2^{-(t-k+1)}=\ell\cdot2^{-t}.
+\]
+Jadi batas di Lema~\ref{lem:trunc} tidak bisa diperbaiki, dan keamanan efektif \emph{tag} turun dari $t$ menjadi $t-k+1$ bit.
+\end{theorem}
+\begin{proof}
+Menurut Lema~\ref{lem:frob}, $h\mapsto h^{2^j}$ linear atas $\F_2$. Jadi $L_\Delta:F\to F$ linear atas $\F_2$, dan pemetaan $\Delta\mapsto L_\Delta$ juga linear atas $\F_2$ (ingat $F^k\cong\F_2^{kn}$). Untuk $i=0,\dots,k-2$, koordinat ke-$i$ dari $\pi_t\circ L_\Delta$ adalah fungsi linear $F\to\F_2$, yang ditentukan oleh $n$ nilai pada basis $F$ dan bergantung linear pada $\Delta$. Jadi $\Delta\mapsto$ (koordinat $0,\dots,k-2$) adalah pemetaan linear dari $\F_2^{kn}$ ke $\F_2^{(k-1)n}$. Menurut teorema \emph{rank--nullity}, kernelnya berdimensi paling sedikit $kn-(k-1)n=n\ge1$, jadi ada $\Delta\ne0$ di kernel itu. Untuk $\Delta$ tersebut hanya $t-k+1$ koordinat terakhir yang mungkin tak-nol, jadi rank $\pi_t\circ L_\Delta$ paling besar $t-k+1$. Himpunan $h$ yang berhasil adalah kernelnya, yaitu $2^{n-r}$ elemen untuk rank $r$, sehingga peluangnya $2^{-r}\ge2^{-(t-k+1)}=\ell\cdot2^{-t}$. Lema~\ref{lem:trunc} memberi batas atas yang sama, jadi keduanya sama.
+\end{proof}
+
+Jika $k>t+1$, semua $t$ bit dapat dipaksa nol dan satu kueri sudah cukup untuk memalsukan \emph{tag} dengan peluang 1. Mencari $\Delta$ hanya berarti menyelesaikan sistem persamaan linear atas $\F_2$ (Algoritma~\ref{alg:ferg}), dan $h$ tidak perlu diketahui.
+
+\begin{algorithm}[H]
+\caption{Mencari $\Delta$ untuk serangan Frobenius}
+\label{alg:ferg}
+\begin{algorithmic}[1]
+\Require $n$, $t$, $k\le t+1$, basis $e_0,\dots,e_{n-1}$ dari $F$ atas $\F_2$
+\Ensure $\Delta\in F^k\setminus\{0\}$
+\For{$i=0$ \textbf{to} $k-2$ dan $c=0$ \textbf{to} $n-1$}
+  \State persamaan: bit ke-$i$ dari $\sum_j\Delta_je_c^{2^j}$ sama dengan $0$ \Comment{linear di bit $\Delta$}
+\EndFor
+\State selesaikan sistem $(k-1)n$ persamaan atas $\F_2$ pada $kn$ bit
+\State \Return elemen tak-nol acak dari ruang solusi
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Perbandingan dengan $\GF(p)$}
+
+Di $\GF(p)$ dengan $p>2$, pemetaan $x\mapsto x^{2^j}$ tidak aditif (Lema~\ref{lem:frob}), jadi $L_\Delta$ tidak linear atas $\F_2$ dan argumen \emph{rank--nullity} di atas tidak bisa dipakai. Supaya serangan di $\GF(p)$ tetap bisa dinilai dengan tepat, misalkan $X=(H_h(M)+s)\bmod p$ yang seragam, dan $D=D(h)\in\{0,\dots,p-1\}$ adalah selisih hash. \emph{Tag} baru adalah $X'=(X+D)\bmod p$.
+
+\begin{proposition}[Peluang berhasil di $\GF(p)$ untuk $D$ tertentu]
+\label{prop:gfp}
+Untuk $D=d$ dengan $0<d<p$ dan $t\ge1$,
+\[
+\Pr_X\big[X\equiv X' \!\!\pmod{2^t}\big]=
+\begin{cases}
+(p-d)/p & d\equiv0\pmod{2^t},\\
+d/p & d\equiv p\pmod{2^t},\\
+0 & \text{untuk $d$ lainnya.}
+\end{cases}
+\]
+Jika $D$ seragam di $\mathbb{Z}_p$, peluang rata-ratanya sekitar $2^{-t}$.
+\end{proposition}
+\begin{proof}
+Jika $X+d<p$, maka $X'=X+d$ dan $t$ bit terakhirnya sama dengan $X$ hanya jika $d\equiv0\pmod{2^t}$. Jika $X+d\ge p$, maka $X'=X+d-p$ dan syaratnya berubah menjadi $d\equiv p\pmod{2^t}$. Kasus pertama terjadi untuk $p-d$ nilai $X$ dan kasus kedua untuk $d$ nilai $X$. Kedua kelas residu itu berbeda karena $p$ ganjil. Apabila $d$ diambil seragam, tiap kelas berisi sekitar $p/2^t$ nilai dengan bobot rata-rata $1/2$, jadi totalnya sekitar $2^{-t}$.
+\end{proof}
